@@ -3,6 +3,7 @@
 namespace EnesEkinci\ConfirmModal\Livewire;
 
 use Illuminate\Contracts\View\View;
+use InvalidArgumentException;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
@@ -25,16 +26,35 @@ class ConfirmHost extends Component
 
     public string $tone = 'danger';
 
+    /**
+     * The event to fire once confirmed is given as `then` or `event`.
+     *
+     * Use `then` from PHP: Livewire's signature is dispatch($event, ...$params), so
+     * `$this->dispatch('confirm', event: ...)` fails with "Named parameter $event
+     * overwrites previous argument". `event` keeps working from Blade/JS
+     * ($dispatch('confirm', { event: ... })) and as a positional argument.
+     *
+     * @param  array<array-key, mixed>  $payload
+     */
     #[On('confirm')]
     public function openConfirm(
         string $message,
-        string $event,
+        string $event = '',
         string $title = '',
         string $confirmText = '',
         string $cancelText = '',
         string $tone = 'danger',
         array $payload = [],
+        string $then = '',
     ): void {
+        $event = $event !== '' ? $event : $then;
+
+        if ($event === '') {
+            throw new InvalidArgumentException(
+                'confirm-modal: no event to fire on confirm. Pass `then:` from PHP or `event:` from Blade/JS.'
+            );
+        }
+
         $this->title = $title !== '' ? $title : __('confirm-modal::messages.title');
         $this->message = $message;
         $this->event = $event;

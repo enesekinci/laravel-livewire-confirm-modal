@@ -10,10 +10,11 @@ Confirm dialog for destructive or irreversible Livewire actions.
    ```php
    $this->dispatch('confirm',
        message: '...',
-       event: 'something-confirmed',
+       then: 'something-confirmed',
        payload: ['id' => $id],
    );
    ```
+   From PHP use `then:`, never `event:` (it collides with `dispatch($event, ...)`). Or `use AsksConfirmation;` and call `$this->askConfirm($message, $event, $payload)`.
 4. Do **not** use `window.confirm`, `alert`, or ad-hoc modals for deletes.
 5. `wire:confirm` is acceptable only for tiny inline cases; prefer this modal for admin UX consistency.
 6. Do not ask the user whether to confirm deletes — just wire confirm → handler.
