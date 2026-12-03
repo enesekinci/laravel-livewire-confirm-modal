@@ -22,7 +22,7 @@ In a Livewire page:
 // Ask for confirmation
 $this->dispatch('confirm',
     message: 'Bu kayıt silinsin mi?',
-    event: 'delete-confirmed',
+    then: 'delete-confirmed',
     payload: ['id' => $id],
 );
 
@@ -33,7 +33,29 @@ public function deleteConfirmed(int $id): void
 }
 ```
 
-From Blade:
+> From PHP, name the event `then`, not `event`. Livewire's signature is
+> `dispatch($event, ...$params)`, so `event: '...'` fails with
+> "Named parameter $event overwrites previous argument".
+
+Or use the trait:
+
+```php
+use EnesEkinci\ConfirmModal\Concerns\AsksConfirmation;
+
+class Posts extends Component
+{
+    use AsksConfirmation;
+
+    public function delete(int $id): void
+    {
+        $this->askConfirm('Bu kayıt silinsin mi?', 'delete-confirmed', ['id' => $id]);
+    }
+}
+```
+
+Optional parameters (both ways): `title`, `confirmText`, `cancelText`, `tone` (`danger` | `primary`).
+
+From Blade (`event` and `then` both work here):
 
 ```blade
 <button
